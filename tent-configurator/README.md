@@ -1,8 +1,8 @@
 # 10x10 Logo Canopy Tent: Interactive Product Configurator
 
 
-**Live demo:** https://YOUR-PROJECT.vercel.app *(replace with your Vercel link after deploying)*
-**Repository:** https://github.com/YOUR-USERNAME/tent-configurator *(replace with your repo link)*
+**Live demo:** https://anilvertical3dtech.netlify.app/*
+
 
 React + TypeScript configurator with a 2D editor, a 3D preview, mock pricing and Shopify integration, and a PDF production summary. It replicates https://mvpvisuals.com/products/10x10-custom-canopy-tent.
 
@@ -14,7 +14,6 @@ npm run dev      # http://localhost:5173 (iframe demo at /embed-example.html)
 npm run build    # type-check and bundle to dist/
 ```
 
-Deploy to Vercel: import the repository, framework preset **Vite**, build command `npm run build`, output directory `dist`. Set `VITE_PRICING_URL` to use a real pricing API instead of the mock.
 
 ## Project structure
 
