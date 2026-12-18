@@ -1,31 +1,70 @@
-# 10x10 canopy tent configurator
+# 10x10 Logo Canopy Tent: Interactive Product Configurator
+
+
+**Live demo:** https://YOUR-PROJECT.vercel.app *(replace with your Vercel link after deploying)*
+**Repository:** https://github.com/YOUR-USERNAME/tent-configurator *(replace with your repo link)*
+
+React + TypeScript configurator with a 2D editor, a 3D preview, mock pricing and Shopify integration, and a PDF production summary. It replicates https://mvpvisuals.com/products/10x10-custom-canopy-tent.
+
+## Run
 
 ```bash
 npm install
-npm run dev      # app; /embed-example.html shows the iframe integration
-npm run build    # type-check and output dist/ (deploy to Vercel, Netlify, etc.)
+npm run dev      # http://localhost:5173 (iframe demo at /embed-example.html)
+npm run build    # type-check and bundle to dist/
 ```
 
+Deploy to Vercel: import the repository, framework preset **Vite**, build command `npm run build`, output directory `dist`. Set `VITE_PRICING_URL` to use a real pricing API instead of the mock.
+
+## Project structure
+
+```
+tent-configurator/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── public/
+│   ├── embed-example.html   # parent-page iframe + cart handler
+│   └── models/tent.glb      # compressed 3D tent model
+└── src/
+    ├── main.tsx             # entry point
+    ├── App.tsx              # UI and state
+    ├── Viewer3D.tsx         # Three.js scene, GLB loading, texture sync
+    ├── product.ts           # product definition (options, sections, rules)
+    ├── types.ts             # Configuration, ProductDefinition, Quote
+    ├── render.ts            # shared canvas renderer (2D, 3D, PDF)
+    ├── pdf.ts               # production summary PDF
+    ├── styles.css
+    └── api/
+        ├── pricing.ts       # PricingService: mock + HTTP
+        └── shopify.ts       # add-to-cart payload + postMessage bridge
+```
+
+## NPM dependencies
+
+| Package | Version | Purpose |
+|---|---|---|
+| react, react-dom | ^18.3.1 | UI |
+| three | ^0.169.0 | 3D preview, GLB loader, orbit controls |
+| jspdf | ^4.0.0 | PDF generation |
+| typescript | ^5.6.3 | Type checking (dev) |
+| vite | ^6.0.0 | Dev server and bundler (dev) |
+| @types/react, @types/react-dom, @types/three | 18.3.x / 18.3.x / ^0.169.0 | Type definitions (dev) |
+
 ## Architecture
-- `product.ts`: options, sections and compatibility rules as data.
-- `types.ts`: the versioned `Configuration` JSON, the single source of truth.
-- `render.ts`: one canvas renderer for the 2D editor, 3D textures and PDF, which keeps them in sync.
-- `Viewer3D.tsx`: Three.js scene, renders on demand and disposes GPU resources.
-- `api/pricing.ts`: `PricingService` interface; mock by default, HTTP when `VITE_PRICING_URL` is set.
-- `api/shopify.ts`: cart payload, sent to the parent storefront with `postMessage`.
 
-A new product needs a `ProductDefinition`, pricing data and its own `MODEL`, `PANELS` and `WALLS` settings in `Viewer3D.tsx`.
+- **One source of truth:** a versioned `Configuration` JSON object. Layer positions are relative (0 to 1).
+- **2D/3D sync:** `render.ts` draws each section to a canvas. The 2D editor shows it, the 3D scene uses it as a texture and the PDF embeds it.
+- **Reusable:** a product is data in `product.ts`. A new product needs a definition, pricing data and its model settings in `Viewer3D.tsx`.
+- **Pricing:** the `PricingService` interface returns `{ sku, lines, total }`. The mock holds the variant table plus a demo artwork fee, and the UI never computes prices.
+- **Shopify:** `shopify.ts` posts `{ sku, properties, configuration, quote }` to the parent page. The parent maps the SKU to a variant and calls `/cart/add.js`.
 
-## Before production
-- **Price enforcement:** the client quote is display only. `/cart/add.js` charges the variant price, so the demo artwork fee is not charged. Use a server-created Draft Order, a Cart Transform function or add-on variants, and re-price on the server.
-- **Order attachment:** upload the configuration, images and PDF (`doc.output('blob')`) to a backend under `_configuration_id`, then link them from an order webhook.
-- **Cart mapping:** fill in `VARIANTS` in the embed script. The add-to-cart call works only on a Shopify storefront.
 
-## 3D model
-`public/models/tent.glb` is the supplied `Tent_8_8.glb`, scaled to 10 units (no 10x10 model was supplied). It has no UVs, so canopy UVs are projected per side at load time. Expect some stretching on steep areas; authored UVs would give print-accurate placement. Walls are generated planes.
+## Limitations
 
-## Simplifications
-Double-sided walls repeat the outside artwork. There is no undo, layer scaling handles or automated test suite.
+- The supplied model is 8x8 and has no UVs, so canopy artwork is projected onto it at load time. Walls are generated planes.
+- The browser quote is for display only. Production needs server-side pricing (Draft Order or Cart Transform) and backend storage for images and PDFs, linked to the order.
+- Double-sided walls repeat the outside artwork. There is no undo and no automated tests.
 
-## Reference data
-Variant prices come from the reference page. Its canopy-only, one double-sided wall plus single half walls price ($1,097) breaks the pattern of the other frames, so confirm it with the store.
+**Author:** 
+-- Anil Kumar --
