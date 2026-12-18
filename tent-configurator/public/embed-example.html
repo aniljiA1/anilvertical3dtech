@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Storefront embed example</title>
+<iframe id="cfg" title="Tent configurator" style="width:100%;height:900px;border:0"></iframe>
+<script>
+  // On a real store, set APP to the configurator's deployed origin.
+  const APP = location.origin;
+  // Map each quoted SKU to its Shopify variant ID. One sample is filled in.
+  const VARIANTS = { 'CT10-frame-none-none': 48270445478136 };
+  const frame = document.getElementById('cfg');
+  frame.src = APP + '/?parent=' + encodeURIComponent(location.origin);
+  addEventListener('message', async e => {
+    if (e.origin !== APP || e.source !== frame.contentWindow || e.data?.type !== 'configurator:add-to-cart') return;
+    const { sku, quantity, properties } = e.data.item;
+    const id = VARIANTS[sku];
+    if (!id) return console.warn('No variant mapped for', sku, e.data);
+    const res = await fetch('/cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [{ id, quantity, properties }] }) });
+    console.log(res.ok ? 'Added' : 'Cart error', e.data);
+  });
+</script>
