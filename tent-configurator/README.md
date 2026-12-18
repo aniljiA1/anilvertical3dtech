@@ -4,8 +4,7 @@
 **Live demo:** https://anilvertical3dtech.netlify.app/*
 
 
-React + TypeScript configurator with a 2D editor, a 3D preview, mock pricing and Shopify integration, and a PDF production summary. It replicates https://mvpvisuals.com/products/10x10-custom-canopy-tent.
-
+React + TypeScript configurator with a 2D editor, a 3D preview, mock pricing and Shopify integration, and a PDF production summary.
 ## Run
 
 ```bash
